@@ -1,0 +1,21 @@
+{
+  "name": "base-counter-app-2",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small Base Sepolia counter app with a Solidity smart contract and React frontend.",
+  "scripts": {
+    "build": "forge build && npm --prefix web run build",
+    "test": "forge test",
+    "dev": "npm --prefix web run dev",
+    "deploy:base-sepolia": "forge script script/DeployCounter.s.sol --rpc-url base_sepolia --account deployer --broadcast"
+  },
+  "keywords": [
+    "base",
+    "base-sepolia",
+    "foundry",
+    "solidity",
+    "viem"
+  ],
+  "license": "MIT"
+}
+
