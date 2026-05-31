@@ -2,12 +2,12 @@
 pragma solidity ^0.8.24;
 
 import {Script} from "forge-std/Script.sol";
-import {Counter} from "../src/Counter.sol";
+import {TipJar} from "../src/TipJar.sol";
 
-contract DeployCounter is Script {
-    function run() external returns (Counter counter) {
+contract DeployTipJar is Script {
+    function run() external returns (TipJar tipJar) {
         vm.startBroadcast();
-        counter = new Counter();
+        tipJar = new TipJar();
         vm.stopBroadcast();
     }
 }

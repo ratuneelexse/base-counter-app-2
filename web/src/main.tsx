@@ -4,12 +4,13 @@ import {
   createPublicClient,
   createWalletClient,
   custom,
+  parseEther,
   formatEther,
   http,
   type Address,
 } from 'viem';
 import { baseSepolia as viemBaseSepolia } from 'viem/chains';
-import { baseSepolia, counterAbi, counterAddress } from './config';
+import { baseSepolia, tipJarAbi, tipJarAddress } from './config';
 import './styles.css';
 
 declare global {
@@ -22,7 +23,8 @@ declare global {
 
 function App() {
   const [account, setAccount] = useState<Address | null>(null);
-  const [count, setCount] = useState<bigint | null>(null);
+  const [totalTips, setTotalTips] = useState<bigint | null>(null);
+  const [message, setMessage] = useState('Great work on Base');
   const [balance, setBalance] = useState<bigint | null>(null);
   const [status, setStatus] = useState('Connect a wallet to start.');
   const [txHash, setTxHash] = useState<string | null>(null);
@@ -36,7 +38,7 @@ function App() {
     [],
   );
 
-  const hasContractAddress = counterAddress !== '0x0000000000000000000000000000000000000000';
+  const hasContractAddress = tipJarAddress !== '0x0000000000000000000000000000000000000000';
 
   const refresh = useCallback(
     async (walletAddress = account) => {
@@ -46,12 +48,12 @@ function App() {
       }
 
       if (hasContractAddress) {
-        const nextCount = await publicClient.readContract({
-          address: counterAddress,
-          abi: counterAbi,
-          functionName: 'number',
+        const nextTotalTips = await publicClient.readContract({
+          address: tipJarAddress,
+          abi: tipJarAbi,
+          functionName: 'totalTips',
         });
-        setCount(nextCount);
+        setTotalTips(nextTotalTips);
       }
     },
     [account, hasContractAddress, publicClient],
@@ -77,10 +79,10 @@ function App() {
     await refresh(nextAccount);
   }
 
-  async function increment() {
+  async function sendTip() {
     if (!window.ethereum || !account || !hasContractAddress) return;
 
-    setStatus('Submitting transaction...');
+    setStatus('Sending tip...');
     const walletClient = createWalletClient({
       account,
       chain: viemBaseSepolia,
@@ -88,15 +90,17 @@ function App() {
     });
 
     const hash = await walletClient.writeContract({
-      address: counterAddress,
-      abi: counterAbi,
-      functionName: 'increment',
+      address: tipJarAddress,
+      abi: tipJarAbi,
+      functionName: 'tip',
+      args: [message],
+      value: parseEther('0.001'),
     });
 
     setTxHash(hash);
     setStatus('Waiting for confirmation...');
     await publicClient.waitForTransactionReceipt({ hash });
-    setStatus('Counter incremented.');
+    setStatus('Tip sent.');
     await refresh();
   }
 
@@ -108,10 +112,10 @@ function App() {
     <main className="shell">
       <section className="hero">
         <p className="eyebrow">Base Counter Mini</p>
-        <h1>Counter dapp on Base Sepolia</h1>
+        <h1>Tip jar on Base Sepolia</h1>
         <p className="lede">
-          Deploy the contract with Foundry, paste its address into config, then read and write
-          counter state from this frontend.
+          Deploy the TipJar contract with Foundry, paste its address into config, then send a
+          small onchain thank-you note from this frontend.
         </p>
       </section>
 
@@ -126,16 +130,21 @@ function App() {
         </div>
         <div>
           <span className="label">Counter</span>
-          <strong>{hasContractAddress ? (count ?? '-').toString() : 'Set contract address'}</strong>
+          <strong>{hasContractAddress ? `${formatEther(totalTips ?? 0n)} ETH` : 'Set contract address'}</strong>
         </div>
       </section>
+
+      <label className="field">
+        <span className="label">Tip message</span>
+        <input value={message} onChange={(event) => setMessage(event.target.value)} />
+      </label>
 
       <div className="actions">
         <button type="button" onClick={connect}>
           {account ? 'Reconnect wallet' : 'Connect wallet'}
         </button>
-        <button type="button" onClick={increment} disabled={!account || !hasContractAddress}>
-          Increment counter
+        <button type="button" onClick={sendTip} disabled={!account || !hasContractAddress}>
+          Send 0.001 ETH tip
         </button>
       </div>
 
@@ -154,4 +163,3 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </React.StrictMode>,
 );
-

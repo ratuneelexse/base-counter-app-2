@@ -1,10 +1,10 @@
-# Base Counter Mini
+# Base Tip Jar
 
-A compact Base Sepolia counter starter with Foundry and React.
+A compact Base Sepolia tip jar starter with Foundry and React.
 
 Includes:
 
-- a Solidity `Counter` smart contract
+- a Solidity `TipJar` smart contract
 - Foundry tests and deploy script
 - a small React/Vite frontend using `viem`
 
@@ -55,4 +55,4 @@ After deployment, copy the contract address into `web/src/config.ts`.
 npm run dev
 ```
 
-Open the local URL, connect your wallet, switch to Base Sepolia, and use the counter.
+Open the local URL, connect your wallet, switch to Base Sepolia, and send a small tip.

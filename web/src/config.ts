@@ -8,29 +8,21 @@ export const baseSepolia = {
 } as const;
 
 // Replace this with the address printed by `npm run deploy:base-sepolia`.
-export const counterAddress = '0x0000000000000000000000000000000000000000' as Address;
+export const tipJarAddress = '0x0000000000000000000000000000000000000000' as Address;
 
-export const counterAbi = [
+export const tipJarAbi = [
   {
     type: 'function',
-    name: 'number',
+    name: 'totalTips',
     inputs: [],
     outputs: [{ name: '', type: 'uint256' }],
     stateMutability: 'view',
   },
   {
     type: 'function',
-    name: 'increment',
-    inputs: [],
+    name: 'tip',
+    inputs: [{ name: 'message', type: 'string' }],
     outputs: [],
-    stateMutability: 'nonpayable',
-  },
-  {
-    type: 'function',
-    name: 'setNumber',
-    inputs: [{ name: 'newNumber', type: 'uint256' }],
-    outputs: [],
-    stateMutability: 'nonpayable',
+    stateMutability: 'payable',
   },
 ] as const;
-

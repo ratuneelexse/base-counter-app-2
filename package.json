@@ -7,7 +7,7 @@
     "build": "forge build && npm --prefix web run build",
     "test": "forge test",
     "dev": "npm --prefix web run dev",
-    "deploy:base-sepolia": "forge script script/DeployCounter.s.sol --rpc-url base_sepolia --account deployer --broadcast"
+    "deploy:base-sepolia": "forge script script/DeployTipJar.s.sol --rpc-url base_sepolia --account deployer --broadcast"
   },
   "keywords": [
     "base",
@@ -18,4 +18,3 @@
   ],
   "license": "MIT"
 }
-
